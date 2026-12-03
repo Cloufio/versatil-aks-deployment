@@ -1,0 +1,17 @@
+# Internal Service that gives the database a stable DNS name.
+# The name "database-deployment" is what the backend uses as DB_HOST.
+apiVersion: v1
+kind: Service
+metadata:
+  name: database-deployment
+  labels:
+    app: postgres
+    app.kubernetes.io/part-of: versatil
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

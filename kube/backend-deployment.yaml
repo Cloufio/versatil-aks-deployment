@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: default
+  labels:
+    app: backend
+    app.kubernetes.io/part-of: versatil
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: backend
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: backend
+        version: v1
+    spec:
+      initContainers:
+        # The backend exits if it cannot reach the database on start-up, so wait for it.
+        - name: wait-for-database
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - until nc -z database-deployment 5432; do echo "waiting for database"; sleep 2; done
+      containers:
+        - name: backend
+          image: 2702353972versatilacr.azurecr.io/backend:latest # replace with: <terraform output acr_login_server>/backend:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: versatil-db-config # DB_HOST, DB_PORT, DB_USER, DB_NAME
+          env:
+            # The backend reads DB_PASS (not DB_PASSWORD).
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: versatil-db-credentials
+                  key: DB_PASS
+          # The image runs `air`, which compiles the code on start, so allow up to
+          # 150 s before the other probes begin.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              memory: 1Gi

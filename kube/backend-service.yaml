@@ -1,0 +1,19 @@
+# Internal Service for the API. Port 80 matches the frontend's nginx proxy
+# (proxy_pass http://versatil-backend:80/) and forwards to the container on 8080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: versatil-backend
+  labels:
+    app: backend
+    app.kubernetes.io/part-of: versatil
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+    version: v1
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

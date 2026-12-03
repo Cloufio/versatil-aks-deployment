@@ -1,0 +1,12 @@
+# Non-secret database settings shared by the backend and the database.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: versatil-db-config
+  labels:
+    app.kubernetes.io/part-of: versatil
+data:
+  DB_HOST: database-deployment
+  DB_PORT: "5432"
+  DB_USER: postgres
+  DB_NAME: versatil_database

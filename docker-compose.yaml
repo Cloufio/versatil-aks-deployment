@@ -1,0 +1,67 @@
+name: versatil
+
+services:
+  versatil-frontend:
+    image: versatil-frontend
+    container_name: versatil-frontend
+    restart: unless-stopped
+    build:
+      context: ./versatIL-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80" # web UI
+    depends_on:
+      - versatil-backend # nginx resolves the backend host name on start-up
+
+  versatil-backend:
+    image: versatil-backend
+    container_name: versatil-backend
+    restart: unless-stopped
+    build:
+      context: ./versatIL-backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080" # API, for direct access and debugging
+    depends_on:
+      versatil-database:
+        condition: service_healthy # start only once Postgres accepts connections
+    environment:
+      DB_HOST: versatil-database # service name on the compose network
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_NAME: ${DB_NAME:-versatil_database}
+      DB_PASS: ${DB_PASS:?Set DB_PASS in .env (see .env.example)}
+
+  # The frontend's nginx proxies to versatil-backend:80 (the same port the
+  # Kubernetes Service exposes), but the API listens on 8080. This sidecar shares
+  # the backend's network namespace and forwards port 80 to 8080, so the same
+  # nginx config works in Compose and on AKS without touching application code.
+  versatil-backend-port80:
+    image: alpine/socat:1.8.0.0
+    container_name: versatil-backend-port80
+    restart: unless-stopped
+    network_mode: "service:versatil-backend"
+    command: ["TCP-LISTEN:80,fork,reuseaddr", "TCP:127.0.0.1:8080"]
+    depends_on:
+      - versatil-backend
+
+  versatil-database:
+    image: postgres:15-alpine
+    container_name: versatil-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_DB: ${DB_NAME:-versatil_database}
+      POSTGRES_PASSWORD: ${DB_PASS:?Set DB_PASS in .env (see .env.example)}
+    ports:
+      - "127.0.0.1:5432:5432" # reachable from this machine only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # keeps data across restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
