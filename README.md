@@ -46,7 +46,6 @@ Users register, log in, and manage tasks with priorities, due dates and subtasks
 ├── kube/                     # Kubernetes manifests
 ├── versatIL-backend/         # Go API (Dockerfile included)
 ├── versatIL-frontend/        # React app and nginx config (Dockerfile included)
-└── CHANGES.md                # What was changed in the infrastructure and why (Indonesian)
 ```
 
 ## What each part does
@@ -133,6 +132,6 @@ To remove everything: `terraform destroy`.
 
 ## About this project
 
-This repository comes from **Assignment 1 of COMP7142 Popular Network Technology** at Bina Nusantara University. The versatIL application (`versatIL-frontend` and `versatIL-backend`) was provided by the course. My part was the infrastructure: the Terraform configuration, the Docker and Docker Compose setup, and the Kubernetes manifests. The infrastructure files have since been cleaned up; `CHANGES.md` lists every change and the reason for it.
+This repository comes from **Assignment 1 of COMP7142 Popular Network Technology** at Bina Nusantara University. The versatIL application (`versatIL-frontend` and `versatIL-backend`) was provided by the course. My part was the infrastructure: the Terraform configuration, the Docker and Docker Compose setup, and the Kubernetes manifests.
 
 Kevin Halim (2702353972)
