@@ -45,7 +45,7 @@ Users register, log in, and manage tasks with priorities, due dates and subtasks
 ├── .env.example              # Local database settings
 ├── kube/                     # Kubernetes manifests
 ├── versatIL-backend/         # Go API (Dockerfile included)
-├── versatIL-frontend/        # React app and nginx config (Dockerfile included)
+└── versatIL-frontend/        # React app and nginx config (Dockerfile included)
 ```
 
 ## What each part does
@@ -132,6 +132,6 @@ To remove everything: `terraform destroy`.
 
 ## About this project
 
-This repository comes from **Assignment 1 of COMP7142 Popular Network Technology** at Bina Nusantara University. The versatIL application (`versatIL-frontend` and `versatIL-backend`) was provided by the course. My part was the infrastructure: the Terraform configuration, the Docker and Docker Compose setup, and the Kubernetes manifests.
+This repository comes from **Assignment 1 of COMP7142 Popular Network Technology** at Bina Nusantara University. The versatIL application (`versatIL-frontend` and `versatIL-backend`) was provided by the course. My part was the infrastructure: the Terraform configuration, the Docker and Docker Compose setup, and the Kubernetes manifests. The infrastructure files have since been cleaned up: secrets were moved out of the code, the database got persistent storage, and health checks and resource limits were added.
 
 Kevin Halim (2702353972)
